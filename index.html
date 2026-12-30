@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Il mio budget</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-192.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;background:#fff;color:#111;font:16px/1.45 system-ui,sans-serif}
+main{width:min(100vw,400px);padding:24px;text-align:center;box-sizing:border-box}
+img{width:150px;height:150px}h1{font-size:26px;margin:6px 0}p{color:#666}
+label{display:block;text-align:left;font-weight:600;font-size:14px}
+input,button{font:inherit;width:100%;min-height:50px;border-radius:12px;box-sizing:border-box}
+input{border:1px solid #888;padding:0 12px;margin:6px 0 12px}button{border:0;background:#111;color:#fff;font-weight:600}
+#e{color:#111;font-weight:600}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<img src="icona-512.png" alt="">
+<h1>Il mio budget</h1>
+<p id="apro" hidden>Apro il budget…</p>
+<form id="f" hidden>
+<p>Incolla il link della tua app Google. Resta salvato solo su questo telefono.</p>
+<label>Link dell'app<input id="l" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/…/exec"></label>
+<button>Salva e apri</button><p id="e" role="alert"></p>
+</form>
+</main>
+<script>
+// Il link non è scritto in questa pagina, che è pubblica: viene chiesto una volta e salvato nel telefono.
+// Per cambiarlo, apri questa pagina con ?cambia=1 alla fine dell'indirizzo.
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+const valido = s => /^https:\/\/script\.google\.com\/(a\/(macros\/)?[^\/?#]+\/)?(macros\/)?s\/[\w-]+\/exec$/.test(s);
+let link = ''; try { link = localStorage.getItem('link-budget') || ''; } catch (e) {}
+const apri = () => location.replace(link + (q.has('aggiungi') ? '?aggiungi=1' : ''));
+if (valido(link) && !q.has('cambia')) { $('apro').hidden = false; apri(); } else { $('f').hidden = false; $('l').value = link; }
+$('f').onsubmit = e => {
+  e.preventDefault(); const s = $('l').value.trim().split(/[?#]/)[0];
+  if (!valido(s)) { $('e').textContent = 'Il link deve iniziare con https://script.google.com e finire con /exec.'; return; }
+  try { localStorage.setItem('link-budget', s); } catch (x) { $('e').textContent = 'Il telefono non permette di salvare il link. Esci dalla navigazione in incognito e riprova.'; return; }
+  link = s; apri();
+};
+</script>
+</body>
+</html>
